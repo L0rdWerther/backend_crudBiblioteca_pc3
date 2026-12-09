@@ -28,7 +28,7 @@ Variáveis:
 - `/api/emprestimos`: CRUD de empréstimos.
 - `/api/health`: status do servidor e do banco.
 
-Um empréstimo deve referenciar um aluno existente e pelo menos um livro existente. Empréstimos ativos e atrasados ocupam exemplares; o sistema recusa novos empréstimos ativos quando todos os exemplares do título já estão emprestados. O campo `quantidadeDisponivel` representa o total de exemplares cadastrados no acervo. Alunos e livros usados por empréstimos não podem ser excluídos até que os empréstimos associados sejam removidos.
+Um empréstimo deve referenciar um aluno existente e pelo menos um livro existente. O backend atualiza automaticamente o status entre `ATIVO` e `ATRASADO` conforme a data prevista (considerando o fuso `America/Sao_Paulo`); `DEVOLVIDO` é preservado. Essa atualização ocorre ao iniciar a API, periodicamente e ao consultar empréstimos. Empréstimos ativos e atrasados ocupam exemplares; o sistema recusa novos empréstimos quando todos os exemplares do título já estão emprestados. O campo `quantidadeDisponivel` representa o total de exemplares cadastrados no acervo. Alunos e livros usados por empréstimos não podem ser excluídos até que os empréstimos associados sejam removidos.
 
 ## Testes
 

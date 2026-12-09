@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const Aluno = require('../models/Aluno');
 const Livro = require('../models/Livro');
 const Emprestimo = require('../models/Emprestimo');
+const { obterStatusEmprestimo } = require('../utils/statusEmprestimo');
 
 function novoEmprestimo(livros) {
   return new Emprestimo({
@@ -69,4 +70,21 @@ test('livro não aceita quantidade disponível negativa', async () => {
     assert.ok(error.errors.quantidadeDisponivel);
     return true;
   });
+});
+
+test('empréstimo só fica atrasado depois do fim do dia previsto em São Paulo', () => {
+  const vencimentoHoje = new Date('2026-12-10T02:59:59.000Z');
+  const agoraHoje = new Date('2026-12-10T02:00:00.000Z');
+  assert.equal(obterStatusEmprestimo(vencimentoHoje, 'ATIVO', agoraHoje), 'ATIVO');
+
+  const vencimentoOntem = new Date('2026-12-09T02:59:59.000Z');
+  const agoraHojeDeManha = new Date('2026-12-10T12:00:00.000Z');
+  assert.equal(obterStatusEmprestimo(vencimentoOntem, 'ATIVO', agoraHojeDeManha), 'ATRASADO');
+});
+
+test('devolvido não volta a ficar atrasado', () => {
+  assert.equal(
+    obterStatusEmprestimo('2026-12-01T12:00:00.000Z', 'DEVOLVIDO', new Date('2026-12-10T12:00:00.000Z')),
+    'DEVOLVIDO'
+  );
 });

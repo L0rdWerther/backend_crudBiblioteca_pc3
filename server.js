@@ -7,6 +7,7 @@ const livroRoutes = require('./routes/livroRoutes');
 const alunoRoutes = require('./routes/alunoRoutes');
 const emprestimoRoutes = require('./routes/emprestimoRoutes');
 const errorHandler = require('./middleware/errorHandler');
+const sincronizarStatusEmprestimos = require('./utils/sincronizarStatusEmprestimos');
 
 const app = express();
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
@@ -44,6 +45,14 @@ async function start() {
   const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/biblioteca';
   await mongoose.connect(mongoUri);
   console.log('MongoDB conectado');
+
+  await sincronizarStatusEmprestimos();
+  const timer = setInterval(() => {
+    sincronizarStatusEmprestimos().catch((error) => {
+      console.error('Erro ao atualizar status dos empréstimos:', error.message);
+    });
+  }, 60 * 1000);
+  timer.unref();
 
   const port = process.env.PORT || 3001;
   return app.listen(port, () => console.log(`Servidor rodando na porta ${port}`));

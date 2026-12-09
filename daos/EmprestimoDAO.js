@@ -3,6 +3,8 @@ const Emprestimo = require('../models/Emprestimo');
 const Aluno = require('../models/Aluno');
 const Livro = require('../models/Livro');
 const httpError = require('../utils/httpError');
+const { obterStatusEmprestimo } = require('../utils/statusEmprestimo');
+const sincronizarStatusEmprestimos = require('../utils/sincronizarStatusEmprestimos');
 
 const STATUS_QUE_OCUPAM_EXEMPLAR = ['ATIVO', 'ATRASADO'];
 
@@ -52,24 +54,38 @@ async function validarRelacionamentos(dados, emprestimoAtual = null) {
 
 class EmprestimoDAO {
   async criar(dados) {
-    await validarRelacionamentos(dados);
-    const emprestimo = await new Emprestimo(dados).save();
+    const dadosComStatus = {
+      ...dados,
+      status: obterStatusEmprestimo(
+        dados.dataDevolucaoPrevista,
+        dados.status || 'ATIVO'
+      )
+    };
+    await validarRelacionamentos(dadosComStatus);
+    const emprestimo = await new Emprestimo(dadosComStatus).save();
     return emprestimo.populate(['aluno', 'livros']);
   }
 
   async listarTodos() {
+    await sincronizarStatusEmprestimos();
     return Emprestimo.find().populate('aluno').populate('livros').sort({ createdAt: -1 });
   }
 
   async buscarPorId(id) {
+    await sincronizarStatusEmprestimos();
     return Emprestimo.findById(id).populate('aluno').populate('livros');
   }
 
   async atualizar(id, dados) {
     const emprestimo = await Emprestimo.findById(id);
     if (!emprestimo) return null;
-    await validarRelacionamentos({ ...emprestimo.toObject(), ...dados }, emprestimo);
-    emprestimo.set(dados);
+    const dadosAtualizados = { ...emprestimo.toObject(), ...dados };
+    dadosAtualizados.status = obterStatusEmprestimo(
+      dadosAtualizados.dataDevolucaoPrevista,
+      dadosAtualizados.status
+    );
+    await validarRelacionamentos(dadosAtualizados, emprestimo);
+    emprestimo.set({ ...dados, status: dadosAtualizados.status });
     await emprestimo.save();
     return emprestimo.populate(['aluno', 'livros']);
   }
