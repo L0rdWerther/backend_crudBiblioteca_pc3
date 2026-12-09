@@ -8,8 +8,8 @@ async function validarRelacionamentos(dados) {
   if (!mongoose.isValidObjectId(dados.aluno)) {
     throw httpError(400, 'Selecione um aluno válido.');
   }
-  if (!Array.isArray(dados.livros) || dados.livros.length < 2) {
-    throw httpError(400, 'Um empréstimo deve conter pelo menos dois livros.');
+  if (!Array.isArray(dados.livros) || dados.livros.length < 1) {
+    throw httpError(400, 'Um empréstimo deve conter pelo menos um livro.');
   }
   if (new Set(dados.livros.map(String)).size !== dados.livros.length) {
     throw httpError(400, 'Não é possível adicionar o mesmo livro mais de uma vez.');

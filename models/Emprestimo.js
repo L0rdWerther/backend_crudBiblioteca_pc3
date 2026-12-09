@@ -6,8 +6,8 @@ const EmprestimoSchema = new mongoose.Schema({
     type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Livro' }],
     required: true,
     validate: {
-      validator: (livros) => livros.length >= 2 && new Set(livros.map(String)).size === livros.length,
-      message: 'Selecione pelo menos dois livros diferentes.'
+      validator: (livros) => livros.length >= 1 && new Set(livros.map(String)).size === livros.length,
+      message: 'Selecione pelo menos um livro e não repita títulos.'
     }
   },
   dataEmprestimo: { type: Date, default: Date.now },

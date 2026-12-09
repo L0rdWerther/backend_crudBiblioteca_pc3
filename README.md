@@ -28,7 +28,7 @@ Variáveis:
 - `/api/emprestimos`: CRUD de empréstimos.
 - `/api/health`: status do servidor e do banco.
 
-Um empréstimo deve referenciar um aluno existente e pelo menos dois livros diferentes. Alunos e livros usados por empréstimos não podem ser excluídos até que os empréstimos associados sejam removidos.
+Um empréstimo deve referenciar um aluno existente e pelo menos um livro existente. Alunos e livros usados por empréstimos não podem ser excluídos até que os empréstimos associados sejam removidos.
 
 ## Testes
 

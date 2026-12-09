@@ -5,43 +5,41 @@ const Aluno = require('../models/Aluno');
 const Livro = require('../models/Livro');
 const Emprestimo = require('../models/Emprestimo');
 
-test('empréstimo exige pelo menos dois livros diferentes', async () => {
-  const aluno = new mongoose.Types.ObjectId();
-  const livro = new mongoose.Types.ObjectId();
-  const emprestimo = new Emprestimo({
-    aluno,
-    livros: [livro],
+function novoEmprestimo(livros) {
+  return new Emprestimo({
+    aluno: new mongoose.Types.ObjectId(),
+    livros,
     dataDevolucaoPrevista: new Date()
   });
+}
 
-  test('empréstimo rejeita o mesmo livro repetido', async () => {
-    const livro = new mongoose.Types.ObjectId();
-    const emprestimo = new Emprestimo({
-      aluno: new mongoose.Types.ObjectId(),
-      livros: [livro, livro],
-      dataDevolucaoPrevista: new Date()
-    });
-
-    await assert.rejects(emprestimo.validate(), (error) => {
-      assert.match(error.errors.livros.message, /pelo menos dois livros/);
-      return true;
-    });
-  });
+test('empréstimo exige pelo menos um livro', async () => {
+  const emprestimo = novoEmprestimo([]);
 
   await assert.rejects(emprestimo.validate(), (error) => {
-    assert.match(error.errors.livros.message, /pelo menos dois livros/);
+    assert.match(error.errors.livros.message, /pelo menos um livro/);
     return true;
   });
 });
 
-test('empréstimo aceita aluno e dois livros distintos', async () => {
-  const emprestimo = new Emprestimo({
-    aluno: new mongoose.Types.ObjectId(),
-    livros: [new mongoose.Types.ObjectId(), new mongoose.Types.ObjectId()],
-    dataDevolucaoPrevista: new Date()
-  });
+test('empréstimo aceita um livro', async () => {
+  await assert.doesNotReject(novoEmprestimo([new mongoose.Types.ObjectId()]).validate());
+});
 
-  await assert.doesNotReject(emprestimo.validate());
+test('empréstimo aceita vários livros diferentes', async () => {
+  await assert.doesNotReject(novoEmprestimo([
+    new mongoose.Types.ObjectId(),
+    new mongoose.Types.ObjectId()
+  ]).validate());
+});
+
+test('empréstimo rejeita o mesmo livro repetido', async () => {
+  const livro = new mongoose.Types.ObjectId();
+
+  await assert.rejects(novoEmprestimo([livro, livro]).validate(), (error) => {
+    assert.match(error.errors.livros.message, /não repita/);
+    return true;
+  });
 });
 
 test('aluno exige e-mail válido', async () => {
