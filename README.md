@@ -28,7 +28,7 @@ Variáveis:
 - `/api/emprestimos`: CRUD de empréstimos.
 - `/api/health`: status do servidor e do banco.
 
-Um empréstimo deve referenciar um aluno existente e pelo menos um livro existente. Alunos e livros usados por empréstimos não podem ser excluídos até que os empréstimos associados sejam removidos.
+Um empréstimo deve referenciar um aluno existente e pelo menos um livro existente. Empréstimos ativos e atrasados ocupam exemplares; o sistema recusa novos empréstimos ativos quando todos os exemplares do título já estão emprestados. O campo `quantidadeDisponivel` representa o total de exemplares cadastrados no acervo. Alunos e livros usados por empréstimos não podem ser excluídos até que os empréstimos associados sejam removidos.
 
 ## Testes
 
